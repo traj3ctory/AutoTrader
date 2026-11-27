@@ -1,6 +1,6 @@
 """Compares zone definitions on the 27-coin out-of-sample set, scalp (live rules) and intraday, after costs."""
 import datetime as dt
-import inspect
+import functools
 import random
 import statistics
 import zoneVariants as zv
@@ -23,24 +23,9 @@ SEED = 7
 
 
 def honest_scalp():
-    """Scalp engine where an unreachable breakeven stop exits at the 6h close instead of a price never traded."""
-    source = inspect.getsource(v3.run_scalp_v3)
-    old = '                    position["stop"] = position["entry"]\n'
-    new = '''                    reachable = candle.c > position["entry"] if direction == "long" else candle.c < position["entry"]
-                    if not reachable:
-                        hit_sl = candle.l <= position["stop"] if direction == "long" else candle.h >= position["stop"]
-                        px = position["stop"] if hit_sl else candle.c
-                        trades.append(sb.make_trade("Scalp", symbol, direction, position["signal_t"], position["entry_t"],
-                            candle.t + sb.INTERVAL_MS["5"], position["entry"], position["orig_stop"], position["target"],
-                            position["rr"], px, "TS", sb.outcome_from_exit(direction, position["entry"], position["orig_stop"], px),
-                            0.5, cost_pct, position["zone_tf"], "EMA+zone"))
-                        position = None
-                        continue
-'''
-    assert source.count(old) == 1
-    namespace = dict(vars(v3))
-    exec(source.replace(old, new), namespace)
-    return namespace["run_scalp_v3"]
+    """Scalp engine with the 6h rule as an exit at that close, never at a price that did not trade."""
+    return functools.partial(v3.run_scalp_v3, time_stop=True, time_stop_candles=72, time_stop_min_r=-0.3,
+                             time_stop_exit=v3.TIME_STOP_MARKET)
 
 
 def line(label, trades):

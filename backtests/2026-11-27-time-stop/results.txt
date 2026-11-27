@@ -1,0 +1,44 @@
+XRPUSDT done
+DOGEUSDT done
+ZECUSDT done
+AVAXUSDT done
+JTOUSDT done
+LITUSDT done
+HYPEUSDT done
+BEATUSDT done
+BTWUSDT done
+SOONUSDT done
+FARTCOINUSDT done
+KAITOUSDT done
+AKEUSDT done
+USUSDT done
+BNBUSDT done
+UNIUSDT done
+UAIUSDT done
+SOLUSDT done
+AAVEUSDT done
+ALGOUSDT done
+AEROUSDT done
+BROCCOLIUSDT done
+BCHUSDT done
+XPLUSDT done
+ZROUSDT done
+ARKUSDT done
+LYNUSDT done
+
+27 coins, 2026-08-01 to 11-15, cost 0.14%; halves split at 09-23
+
+== scalp
+current: breakeven at entry            n= 288 win= 38.5% avgR=  0.330 totalR=   94.99 medianStop= 5.79% maxDD=  19.3R halves=   58.8/   36.2
+no time-stop                           n= 279 win= 40.1% avgR=  0.270 totalR=   75.24 medianStop= 5.59% maxDD=  24.3R halves=   40.9/   34.3
+close at market after 6h               n= 288 win= 38.5% avgR=  0.270 totalR=   77.79 medianStop= 5.79% maxDD=  23.1R halves=   47.2/   30.6
+exit at entry if price returns         n= 290 win= 37.9% avgR=  0.245 totalR=   71.07 medianStop= 5.33% maxDD=  25.3R halves=   38.7/   32.4
+
+== 90% range of avgR (resampling coins)
+current: breakeven at entry      +0.216 to +0.444  above zero in 100%  total without best coin +81.7R
+no time-stop                     +0.142 to +0.401  above zero in 100%  total without best coin +61.2R
+close at market after 6h         +0.155 to +0.386  above zero in 100%  total without best coin +64.8R
+exit at entry if price returns   +0.126 to +0.363  above zero in 100%  total without best coin +57.8R
+
+current rule: 32 breakeven exits, 32 at a price that candle never traded
+market arm: 31 time-stop exits, average -0.564R

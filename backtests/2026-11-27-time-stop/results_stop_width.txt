@@ -1,0 +1,60 @@
+XRPUSDT done
+DOGEUSDT done
+ZECUSDT done
+AVAXUSDT done
+JTOUSDT done
+LITUSDT done
+HYPEUSDT done
+BEATUSDT done
+BTWUSDT done
+SOONUSDT done
+FARTCOINUSDT done
+KAITOUSDT done
+AKEUSDT done
+USUSDT done
+BNBUSDT done
+UNIUSDT done
+UAIUSDT done
+SOLUSDT done
+AAVEUSDT done
+ALGOUSDT done
+AEROUSDT done
+BROCCOLIUSDT done
+BCHUSDT done
+XPLUSDT done
+ZROUSDT done
+ARKUSDT done
+LYNUSDT done
+
+27 coins, 2026-08-01 to 11-15, cost 0.14%; halves split at 09-23
+
+== scalp
+no cap (live)                          n= 279 win= 40.1% avgR=  0.270 totalR=   75.24 medianStop= 5.59% maxDD=  24.3R halves=   40.9/   34.3
+max stop 30%                           n= 295 win= 40.0% avgR=  0.260 totalR=   76.56 medianStop= 6.08% maxDD=  26.4R halves=   45.7/   30.8
+max stop 20%                           n= 303 win= 38.9% avgR=  0.221 totalR=   67.03 medianStop= 5.88% maxDD=  26.4R halves=   34.5/   32.5
+max stop 15%                           n= 315 win= 38.1% avgR=  0.180 totalR=   56.69 medianStop= 5.07% maxDD=  25.9R halves=   26.9/   29.7
+max stop 10%                           n= 328 win= 37.5% avgR=  0.151 totalR=   49.48 medianStop= 4.45% maxDD=  28.3R halves=   26.2/   23.3
+max stop 5%                            n= 257 win= 38.5% avgR=  0.191 totalR=   49.11 medianStop= 3.06% maxDD=  25.1R halves=   19.9/   29.2
+max stop 4%                            n= 214 win= 35.5% avgR=  0.109 totalR=   23.34 medianStop= 2.66% maxDD=  24.2R halves=   -0.6/   24.0
+max stop 3%                            n= 162 win= 34.6% avgR=  0.060 totalR=    9.73 medianStop= 2.16% maxDD=  25.0R halves=  -11.0/   20.8
+max stop 2%                            n=  90 win= 31.1% avgR=  0.017 totalR=    1.54 medianStop= 1.54% maxDD=  18.3R halves=  -12.3/   13.9
+
+== 90% range of avgR (resampling coins)
+no cap (live)        +0.142 to +0.401  above zero in 100%  total without best coin +61.2R
+max stop 30%         +0.142 to +0.387  above zero in 100%  total without best coin +61.4R
+max stop 20%         +0.104 to +0.346  above zero in 100%  total without best coin +52.9R
+max stop 15%         +0.061 to +0.296  above zero in 99%  total without best coin +42.6R
+max stop 10%         +0.031 to +0.271  above zero in 98%  total without best coin +35.3R
+max stop 5%          +0.075 to +0.317  above zero in 100%  total without best coin +38.9R
+max stop 4%          -0.035 to +0.260  above zero in 89%  total without best coin +13.4R
+max stop 3%          -0.099 to +0.217  above zero in 73%  total without best coin +1.4R
+max stop 2%          -0.209 to +0.229  above zero in 55%  total without best coin -4.3R
+
+== uncapped trades by stop width
+  0-3   % n= 84 totalR= +14.35 avgR=+0.171 median hours held=12
+  3-5   % n= 46 totalR= +32.99 avgR=+0.717 median hours held=23
+  5-10  % n= 60 totalR= +21.70 avgR=+0.362 median hours held=42
+ 10-15  % n= 39 totalR=  -3.43 avgR=-0.088 median hours held=27
+ 15-20  % n= 23 totalR=  +3.58 avgR=+0.156 median hours held=61
+ 20-30  % n= 12 totalR=  +2.93 avgR=+0.244 median hours held=98
+ 30-1000% n= 15 totalR=  +3.12 avgR=+0.208 median hours held=272

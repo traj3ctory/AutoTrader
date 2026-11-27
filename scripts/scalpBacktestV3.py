@@ -59,9 +59,11 @@ def micro_break(candles, i: int, direction: str) -> bool:
 
 TARGET_MAX_AGE_DAYS_DEFAULT = 60
 DAY_MS = 86_400_000
+# What the time-stop does: today's engine, a market exit at that close, or a resting exit at entry.
+TIME_STOP_BREAKEVEN, TIME_STOP_MARKET, TIME_STOP_LIMIT = "breakeven", "market", "limit"
 
 
-def run_scalp_v3(symbol: str, frames: dict, cost_pct: float, *, short_gates: bool = False, session_filter: bool = False, time_stop: bool = False, time_stop_candles: int = TIME_STOP_CANDLES_DEFAULT, time_stop_min_r: float = TIME_STOP_MIN_R_DEFAULT, state_out: Optional[dict] = None, allow_counter_trend: bool = False, max_stop_pct: Optional[float] = None, target_htf_zones: bool = False, target_max_age_days: Optional[float] = None, htf_close_invalidation: bool = False) -> list:
+def run_scalp_v3(symbol: str, frames: dict, cost_pct: float, *, short_gates: bool = False, session_filter: bool = False, time_stop: bool = False, time_stop_candles: int = TIME_STOP_CANDLES_DEFAULT, time_stop_min_r: float = TIME_STOP_MIN_R_DEFAULT, state_out: Optional[dict] = None, allow_counter_trend: bool = False, max_stop_pct: Optional[float] = None, target_htf_zones: bool = False, target_max_age_days: Optional[float] = None, htf_close_invalidation: bool = False, time_stop_exit: str = TIME_STOP_BREAKEVEN) -> list:
     candles = frames["5"]
     closes = [c.c for c in candles]
     e9, e20 = sb.ema(closes, 9), sb.ema(closes, 20)
@@ -120,17 +122,28 @@ def run_scalp_v3(symbol: str, frames: dict, cost_pct: float, *, short_gates: boo
                 unreal = ((candle.c - position["entry"]) if direction == "long"
                           else (position["entry"] - candle.c)) / risk if risk else 0
                 if unreal < time_stop_min_r:
-                    position["stop"] = position["entry"]
+                    if time_stop_exit == TIME_STOP_BREAKEVEN:
+                        position["stop"] = position["entry"]
+                    else:
+                        position["time_stop_index"] = i
                 position["breakeven_applied"] = True
 
             stop_hit = candle.l <= position["stop"] if direction == "long" else candle.h >= position["stop"]
             target_hit = candle.h >= position["target"] if direction == "long" else candle.l <= position["target"]
-            if stop_hit or target_hit:
+            # Backtest-only exits; the original stop always wins a candle that reaches both.
+            armed = position.get("time_stop_index")
+            retraced = (time_stop_exit == TIME_STOP_LIMIT and armed is not None and i > armed
+                        and (candle.h >= position["entry"] if direction == "long" else candle.l <= position["entry"]))
+            at_market = time_stop_exit == TIME_STOP_MARKET and armed == i and not target_hit
+            if stop_hit or target_hit or retraced or at_market:
                 if stop_hit:
                     exit_price = position["stop"]
                     gross_r = sb.outcome_from_exit(direction, position["entry"], position["orig_stop"], exit_price)
                     result = "SL" if exit_price != position["entry"] else "BE"
-                elif target_hit:
+                elif retraced or at_market:
+                    exit_price, result = (position["entry"], "BE") if retraced else (candle.c, "TS")
+                    gross_r = sb.outcome_from_exit(direction, position["entry"], position["orig_stop"], exit_price)
+                else:
                     exit_price, result, gross_r = position["target"], "TP", position["rr"]
                 size_mult = position.get("size_mult", 1.0)
                 t = sb.make_trade("Scalp", symbol, direction, position["signal_t"], position["entry_t"],
