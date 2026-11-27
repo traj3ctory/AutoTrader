@@ -19,8 +19,6 @@ CACHE_DIR = ROOT / "backtests" / "live" / "data"
 HISTORY_DAYS = 150
 WARMUP_DAYS = 61
 COST_PCT = 0.14
-TIME_STOP_CANDLES = 72
-TIME_STOP_MIN_R = -0.3
 LATE_ENTRY_CANDLES = 12
 DAY_MS = 86_400_000
 FIVE_MS = sb.INTERVAL_MS["5"]
@@ -142,8 +140,7 @@ def zone_txt(zone):
 
 # The one live Scalp rule set; the app, this CLI and signalScan all pass it to run_scalp_v3.
 LIVE_SCALP_KWARGS = {
-    "short_gates": True, "allow_counter_trend": True, "time_stop": True,
-    "time_stop_candles": TIME_STOP_CANDLES, "time_stop_min_r": TIME_STOP_MIN_R,
+    "short_gates": True, "allow_counter_trend": True,
     "target_htf_zones": True, "htf_close_invalidation": True,
     "target_max_age_days": v3.TARGET_MAX_AGE_DAYS_DEFAULT,
 }
@@ -199,11 +196,10 @@ def analyze_scalp(symbol, frames, span_days, replay_days, summary):
             cost_r = COST_PCT / 100 * position["entry"] / abs(position["entry"] - position["orig_stop"])
             verdict = f"VALID {side} - cross closed {hhmm(position['signal_t'] + FIVE_MS)} UTC: {levels}, cost ~{cost_r:.2f}R"
         else:
-            stop_note = " (time-stop moved SL to breakeven)" if position["stop"] != position["orig_stop"] else ""
             tail = ("Late entry with the same SL/TP tested equal up to 12 candles." if age <= LATE_ENTRY_CANDLES
                     else "Too old to enter: only entries within 12 candles were tested.")
             verdict = (f"ENGINE IN TRADE - {side} signalled {hhmm(position['signal_t'] + FIVE_MS)} UTC, {age} candles ago: "
-                       f"{levels}{stop_note}; now {unreal_r(position, price):+.2f}R. {tail}")
+                       f"{levels}; now {unreal_r(position, price):+.2f}R. {tail}")
     else:
         verdict = "NO SIGNAL on the last closed 5m candle"
 

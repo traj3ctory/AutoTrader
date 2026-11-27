@@ -1,5 +1,4 @@
 """Scalp Zone engine: 5m rejection or engulfing at a 15m zone, replayed over cached candles."""
-import apiAnalyze as live
 import strategyBacktest as sb
 from services.config import SL_ATR_BUFFER_MULT
 
@@ -25,12 +24,6 @@ def _update_zones(active, candle, i):
 def _close_position(symbol, position, candle, i, cost_pct):
     """Returns the closed trade when the stop or target is hit on this candle, else None."""
     direction = position["direction"]
-    if not position.get("breakeven_applied") and i - position["entry_index"] >= live.TIME_STOP_CANDLES:
-        risk = abs(position["entry"] - position["orig_stop"])
-        unreal = ((candle.c - position["entry"]) if direction == "long" else (position["entry"] - candle.c)) / risk if risk else 0.0
-        if unreal < live.TIME_STOP_MIN_R:
-            position["stop"] = position["entry"]
-        position["breakeven_applied"] = True
     stop_hit = candle.l <= position["stop"] if direction == "long" else candle.h >= position["stop"]
     target_hit = candle.h >= position["target"] if direction == "long" else candle.l <= position["target"]
     if not (stop_hit or target_hit):
@@ -38,7 +31,7 @@ def _close_position(symbol, position, candle, i, cost_pct):
     if stop_hit:
         exit_price = position["stop"]
         gross_r = sb.outcome_from_exit(direction, position["entry"], position["orig_stop"], exit_price)
-        result = "SL" if exit_price != position["entry"] else "BE"
+        result = "SL"
     else:
         exit_price, result, gross_r = position["target"], "TP", position["rr"]
     return sb.make_trade(
@@ -82,14 +75,12 @@ def _find_entry(candles, i, active, bias4h, bias1d, current_atr):
             "direction": direction,
             "signal_t": candle.t,
             "entry_t": candle.t + sb.INTERVAL_MS["5"],
-            "entry_index": i,
             "entry": entry,
             "stop": stop,
             "orig_stop": stop,
             "target": target,
             "rr": rr,
             "zone_tf": picked.source_tf,
-            "breakeven_applied": False,
         }
     return None
 

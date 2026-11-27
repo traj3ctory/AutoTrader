@@ -84,7 +84,7 @@ AutoTrader/
 
 `scripts/strategyBacktest.py` / `scripts/scalpBacktestV3.py`
 
-- The backtest engines behind every current rule in `ANALYZE_PROMPT.md`'s Scalp Entry Rule and Timeframe Rules sections (zone construction, FVG detection, the short-side gates, the tuned time-stop, the rejected session filter). Re-run before changing any scalp/zone rule again - multiple rules this project tried and shipped without testing turned out to be actively harmful once actually backtested.
+- The backtest engines behind every current rule in `ANALYZE_PROMPT.md`'s Scalp Entry Rule and Timeframe Rules sections (zone construction, FVG detection, the short-side gates, the removed time-stop, the rejected session filter). Re-run before changing any scalp/zone rule again - multiple rules this project tried and shipped without testing turned out to be actively harmful once actually backtested.
 
 ## Current Ledger Entries
 
