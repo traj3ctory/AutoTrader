@@ -8,6 +8,7 @@ from services.movers_facade import parse_movers_md, refresh_movers_and_sync, run
 from services.movers_service import normalize_symbol
 from services.scan_service import scan_symbols
 from services.watchlist_service import watchlist_quotes
+from symbolNames import require_symbol
 
 PINE_TEMPLATE = "AUTOTRADER_TRADE_MAP_TEMPLATE.pine"
 BACKTEST_OOS = "backtests/2026-11-16-oos/results.txt"
@@ -42,9 +43,10 @@ def overview(qs):
 
 
 def analyze(qs):
-    sym = normalize_symbol(_first(qs, "symbol", "XRPUSDT"))
-    if not sym:
-        return 400, {"error": "Missing symbol"}
+    try:
+        sym = require_symbol(normalize_symbol(_first(qs, "symbol", "XRPUSDT")))
+    except ValueError as exc:
+        return 400, {"error": str(exc)}
     res = analyze_symbol(sym, tf=_first(qs, "tf", "15"), include_candles=True)
     res["risk"] = riskGuard.status()
     return 200, res

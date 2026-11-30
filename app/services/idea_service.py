@@ -1,6 +1,4 @@
 """Checks a trade idea the user typed against the analysis and Bybit data. Reads only."""
-import re
-
 import riskGuard
 from services import idea_market
 from services.analysis_service import analyze_symbol
@@ -8,16 +6,13 @@ from services.idea_checks import engine_signal, idea_facts
 from services.idea_levels import LONG, SHORT, check_sides, parse_level, stop_pct, target_rows
 from services.idea_zones import better_priced_entries, tracked_zones
 from services.movers_service import normalize_symbol
+from symbolNames import require_symbol
 
-SYMBOL_PATTERN = re.compile(r"^[A-Z0-9]{1,20}USDT$")
 MAX_TARGETS = 5
 
 
 def parse_request(*, symbol, direction, entry, stop, targets):
-    symbol = normalize_symbol(symbol or "")
-    # The symbol names a cache file later, so only plain coin names pass.
-    if not SYMBOL_PATTERN.match(symbol):
-        raise ValueError("Coin name is missing or not valid")
+    symbol = require_symbol(normalize_symbol(symbol or ""))
     if direction not in (LONG, SHORT):
         raise ValueError("Direction must be long or short")
     raw_targets = [t for t in (targets or "").split(",") if t.strip()]

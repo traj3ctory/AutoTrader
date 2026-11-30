@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import strategyBacktest as sb  # noqa: E402
 import scalpBacktestV3 as v3  # noqa: E402
+from symbolNames import require_symbol  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / "backtests" / "live" / "data"
@@ -38,6 +39,7 @@ def _cache_covers(marker_path, start_ms):
 
 def load_history(symbol):
     # Closed 5m candles for the last HISTORY_DAYS, cached on disk and topped up incrementally.
+    require_symbol(symbol)
     now_ms = int(time.time() * 1000)
     # Anchor the start to a month boundary so the replay path only shifts once a month, not every run.
     floor = dt.datetime.fromtimestamp((now_ms - HISTORY_DAYS * DAY_MS) / 1000, sb.UTC)
