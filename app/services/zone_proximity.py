@@ -19,7 +19,8 @@ def _badge(*, side, dist, zone, price):
         "label": f"{'INSIDE' if inside else 'NEAR'} 4H {side.upper()}",
         "side": side,
         "distPct": round((dist / price) * 100, 2),
-        "zone": serialize_zone(zone),
+        # The source candle time lets the chart start the band where the zone was formed.
+        "zone": {**serialize_zone(zone), "timeSec": int(zone.t // 1000)},
     }
 
 
