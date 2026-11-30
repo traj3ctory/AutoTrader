@@ -75,6 +75,7 @@ def _find_entry(candles, i, active, bias4h, bias1d, current_atr):
             "direction": direction,
             "signal_t": candle.t,
             "entry_t": candle.t + sb.INTERVAL_MS["5"],
+            "entry_index": i,
             "entry": entry,
             "stop": stop,
             "orig_stop": stop,
