@@ -10,7 +10,7 @@ defineProps<{
 <template>
   <div
     v-if="box"
-    class="pointer-events-none absolute inset-y-0 left-0 right-16 z-10 overflow-hidden"
+    class="pointer-events-none absolute inset-0 z-10"
   >
     <div
       class="absolute inset-y-0 transition-all duration-150"

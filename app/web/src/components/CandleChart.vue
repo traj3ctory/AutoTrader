@@ -33,6 +33,7 @@ const {
   toggleEma,
   positionBox,
   zoneBands,
+  plotArea,
   updatePositionBox,
   shownLiveTarget,
   applyLiveCandle,
@@ -143,8 +144,13 @@ const title = computed(() => {
       @pointerup="updatePositionBox"
     >
       <div ref="containerRef" class="h-full w-full" />
-      <ZoneBandsOverlay :bands="zoneBands" />
-      <PositionBoxOverlay :box="positionBox" />
+      <div
+        class="pointer-events-none absolute left-0 top-0 overflow-hidden"
+        :style="{ width: `${plotArea.width}px`, height: `${plotArea.height}px` }"
+      >
+        <ZoneBandsOverlay :bands="zoneBands" />
+        <PositionBoxOverlay :box="positionBox" />
+      </div>
       <div
         v-if="analyzeState === LoadState.Loading"
         class="absolute inset-0 z-20 flex items-center justify-center bg-surface-panel/75 transition-opacity duration-200"

@@ -54,6 +54,10 @@ export const INITIAL_VISIBLE_BARS = 200;
 export const ORIGIN_PADDING_BARS = 10;
 export const ZONE_LABEL_MIN_GAP_PX = 16;
 export const ZONE_LABEL_HEIGHT_PX = 20;
+/** Average width of one label character, used to spot labels that would overlap. */
+export const ZONE_LABEL_CHAR_PX = 7;
+/** Label inset and padding, so neighbouring labels never touch. */
+export const ZONE_LABEL_PAD_PX = 12;
 
 export const PAST_TRADE_PADDING_BARS = 30;
 export const PAST_TRADE_MIN_BOX_PX = 130;

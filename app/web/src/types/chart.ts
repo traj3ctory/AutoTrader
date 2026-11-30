@@ -32,8 +32,18 @@ export interface ChartZone {
   high: number;
   consumed: boolean;
   isTarget: boolean;
-  timeSec?: number;
+  timeSec: number;
   tfLabels: string[];
+}
+
+/** One stretch of a band, over which the same zones existed; no end means it runs to the right edge. */
+export interface ZoneStep extends ChartZone {
+  untilSec?: number;
+}
+
+export interface PlotArea {
+  width: number;
+  height: number;
 }
 
 export interface ZoneBand {
@@ -45,4 +55,5 @@ export interface ZoneBand {
   consumed: boolean;
   fill: string;
   left: number;
+  width: number;
 }

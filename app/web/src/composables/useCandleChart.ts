@@ -19,14 +19,13 @@ import {
   ORIGIN_PADDING_BARS,
   PAST_TRADE_PADDING_BARS,
 } from "../constants/analyzer";
-import { buildZoneBands } from "../utils/zoneBands";
 import type { AnalyzeResponse, SignalHistoryEntry, ZoneInfo } from "../types/analyzer";
-import type { ActiveBoxSpec, PositionBoxCoords, ZoneBand } from "../types/chart";
+import type { ActiveBoxSpec } from "../types/chart";
 import type { INullable } from "../types/common";
 import { chartPriceFormat } from "../utils/price";
 import { pickActiveBox, pickChartZones } from "../utils/activeBox";
-import { buildPositionBox } from "../utils/positionBox";
 import { candleAt, tradeBox, tradeMarkers } from "../utils/tradeReplay";
+import { useChartOverlays } from "./useChartOverlays";
 import { useLiveBar } from "./useLiveBar";
 import { liveTargetFor } from "../utils/liveTarget";
 
@@ -46,8 +45,6 @@ export function useCandleChart({
   trade: () => INullable<SignalHistoryEntry>;
 }) {
   const showEma = ref(selectedTf() === "5");
-  const positionBox = ref<INullable<PositionBoxCoords>>(null);
-  const zoneBands = ref<ZoneBand[]>([]);
   let activeBox: INullable<ActiveBoxSpec> = null;
   let chartZones: ZoneInfo[] = [];
   let candleTimes: number[] = [];
@@ -59,12 +56,19 @@ export function useCandleChart({
   let linePrices: number[] = [];
   let markers: INullable<ISeriesMarkersPluginApi<Time>> = null;
   let resizeObserver: INullable<ResizeObserver> = null;
+  const overlays = useChartOverlays({
+    chart: () => chart,
+    series: () => candleSeries,
+    zones: () => chartZones,
+    box: () => activeBox,
+    candleTimes: () => candleTimes,
+  });
   const shownLiveTarget = () => liveTargetFor({ analysis: analysis(), trade: trade() });
   const liveBar = useLiveBar({
     shown: shownLiveTarget,
     series: () => candleSeries,
     candleTimes: () => candleTimes,
-    redraw: updatePositionBox,
+    redraw: overlays.update,
   });
 
   function applyEmaVisibility() {
@@ -89,17 +93,6 @@ export function useCandleChart({
     priceLines = [];
   }
 
-  function updatePositionBox() {
-    if (chart && candleSeries) {
-      zoneBands.value = buildZoneBands({ chart, series: candleSeries, zones: chartZones, candleTimes });
-    }
-    if (!chart || !candleSeries || !activeBox) {
-      positionBox.value = null;
-      return;
-    }
-    positionBox.value = buildPositionBox({ chart, series: candleSeries, box: activeBox, candleTimes });
-  }
-
   /**
    * @function showRecentBars
    * @description Shows the latest bars, widened to include a loaded target zone's origin candle.
@@ -121,14 +114,6 @@ export function useCandleChart({
       from: indexOf(box.entryTimeSec) - PAST_TRADE_PADDING_BARS,
       to: end + PAST_TRADE_PADDING_BARS,
     });
-  }
-
-  /**
-   * @function scheduleOverlayUpdate
-   * @description Redraws overlays after the chart has painted its new price scale.
-   */
-  function scheduleOverlayUpdate() {
-    window.requestAnimationFrame(() => window.requestAnimationFrame(updatePositionBox));
   }
 
   function renderData() {
@@ -164,7 +149,7 @@ export function useCandleChart({
     if (pastBox) showTradeBars(pastBox);
     else showRecentBars();
     liveBar.reapply();
-    scheduleOverlayUpdate();
+    overlays.scheduleUpdate();
   }
 
   onMounted(() => {
@@ -217,11 +202,11 @@ export function useCandleChart({
           width: Math.floor(entry.contentRect.width),
           height: Math.floor(entry.contentRect.height),
         });
-        scheduleOverlayUpdate();
+        overlays.scheduleUpdate();
       }
     });
     resizeObserver.observe(containerRef.value);
-    chart.timeScale().subscribeVisibleLogicalRangeChange(scheduleOverlayUpdate);
+    chart.timeScale().subscribeVisibleLogicalRangeChange(overlays.scheduleUpdate);
     renderData();
   });
 
@@ -240,9 +225,10 @@ export function useCandleChart({
   return {
     showEma,
     toggleEma,
-    positionBox,
-    zoneBands,
-    updatePositionBox,
+    positionBox: overlays.positionBox,
+    zoneBands: overlays.zoneBands,
+    plotArea: overlays.plotArea,
+    updatePositionBox: overlays.update,
     shownLiveTarget,
     applyLiveCandle: liveBar.apply,
     forgetLiveCandle: liveBar.forget,

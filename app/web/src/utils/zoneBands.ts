@@ -5,23 +5,45 @@ import {
   ZONE_FILL_SUPPLY,
   ZONE_FILL_USED_DEMAND,
   ZONE_FILL_USED_SUPPLY,
+  ZONE_LABEL_CHAR_PX,
+  ZONE_LABEL_HEIGHT_PX,
   ZONE_LABEL_MIN_GAP_PX,
+  ZONE_LABEL_PAD_PX,
 } from "../constants/analyzer";
 import type { ZoneInfo } from "../types/analyzer";
-import type { ZoneBand } from "../types/chart";
+import type { PlotArea, ZoneBand } from "../types/chart";
 import { mergeZones } from "./mergeZones";
+
+// Where a label prints: above its band, or at the top of the plot.
+function labelBox(band: ZoneBand) {
+  const y = Math.max(0, band.top - ZONE_LABEL_HEIGHT_PX);
+  return { left: band.left, right: band.left + band.label.length * ZONE_LABEL_CHAR_PX + ZONE_LABEL_PAD_PX, y };
+}
 
 /**
  * @function hideCrowdedLabels
- * @description Blanks a repeated label that would print on top of the same label.
+ * @description Blanks labels that would print over another; the newest band keeps its label.
  */
 function hideCrowdedLabels(bands: ZoneBand[]): ZoneBand[] {
-  return bands.map((band, idx) => {
-    const crowded = bands
-      .slice(0, idx)
-      .some((other) => other.label === band.label && Math.abs(other.top - band.top) < ZONE_LABEL_MIN_GAP_PX);
-    return crowded ? { ...band, label: "" } : band;
-  });
+  const kept: ReturnType<typeof labelBox>[] = [];
+  const hidden = new Set<string>();
+  for (const band of [...bands].sort((a, b) => b.left - a.left)) {
+    if (!band.label) continue;
+    const box = labelBox(band);
+    const crowded = kept.some(
+      (other) => box.left < other.right && other.left < box.right && Math.abs(other.y - box.y) < ZONE_LABEL_MIN_GAP_PX
+    );
+    if (crowded) hidden.add(band.key);
+    else kept.push(box);
+  }
+  return bands.map((band) => (hidden.has(band.key) ? { ...band, label: "" } : band));
+}
+
+// The x position of the candle holding a time; anything older than the chart starts at its left edge.
+function timeToX({ chart, candleTimes, timeSec }: { chart: IChartApi; candleTimes: number[]; timeSec: number }): number {
+  const candleTime = candleTimes.filter((t) => t <= timeSec).pop();
+  if (candleTime === undefined) return 0;
+  return chart.timeScale().timeToCoordinate(candleTime as UTCTimestamp) ?? 0;
 }
 
 /**
@@ -33,11 +55,13 @@ export function buildZoneBands({
   series,
   zones,
   candleTimes,
+  plot,
 }: {
   chart: IChartApi;
   series: ISeriesApi<"Candlestick">;
   zones: ZoneInfo[];
   candleTimes: number[];
+  plot: PlotArea;
 }): ZoneBand[] {
   const bands: ZoneBand[] = [];
   mergeZones({ zones }).forEach((zone, idx) => {
@@ -45,22 +69,24 @@ export function buildZoneBands({
     const yLow = series.priceToCoordinate(zone.low);
     if (yHigh === null || yLow === null) return;
     const demand = zone.kind === "demand";
-    const firstTime = candleTimes[0];
-    const olderThanChart = zone.timeSec === undefined || firstTime === undefined || zone.timeSec < firstTime;
-    const originTime = olderThanChart ? undefined : candleTimes.filter((t) => t <= (zone.timeSec as number)).pop();
-    const xOrigin = originTime === undefined ? 0 : chart.timeScale().timeToCoordinate(originTime as UTCTimestamp) ?? 0;
+    const left = Math.max(0, Math.round(timeToX({ chart, candleTimes, timeSec: zone.timeSec })));
+    const until = zone.untilSec === undefined ? plot.width : timeToX({ chart, candleTimes, timeSec: zone.untilSec });
+    const width = Math.min(plot.width, Math.round(until)) - left;
+    if (width <= 0) return;
     const used = zone.consumed;
     bands.push({
       key: `${zone.kind}-${zone.low}-${zone.high}-${idx}`,
       kind: zone.kind,
       label: `${demand ? "Demand" : "Supply"} ${zone.tfLabels.join(" + ")}${zone.isTarget ? " - target" : ""}`,
-      left: Math.max(0, Math.round(xOrigin)),
+      left,
+      width,
       top: Math.min(yHigh, yLow),
       height: Math.max(MIN_ZONE_BAND_PX, Math.abs(yLow - yHigh)),
       consumed: used,
       fill: demand ? (used ? ZONE_FILL_USED_DEMAND : ZONE_FILL_DEMAND) : used ? ZONE_FILL_USED_SUPPLY : ZONE_FILL_SUPPLY,
     });
   });
-  // A band wholly above the chart gets no label, or it would be pulled into view.
-  return hideCrowdedLabels(bands.map((band) => (band.top + band.height <= 0 ? { ...band, label: "" } : band)));
+  // A band wholly outside the plot gets no label, or the label alone would show at the edge.
+  const outside = (band: ZoneBand) => band.top + band.height <= 0 || band.top >= plot.height;
+  return hideCrowdedLabels(bands.map((band) => (outside(band) ? { ...band, label: "" } : band)));
 }
