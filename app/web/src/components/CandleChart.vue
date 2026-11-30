@@ -7,6 +7,7 @@ import { LiveApply, LiveStatus } from "../types/live";
 import { formatPrice } from "../utils/price";
 import { LoadState, type AnalyzeResponse, type SignalHistoryEntry } from "../types/analyzer";
 import type { INullable } from "../types/common";
+import type { ActiveBoxSpec } from "../types/chart";
 import LoadingSpinner from "./LoadingSpinner.vue";
 import PositionBoxOverlay from "./PositionBoxOverlay.vue";
 import ZoneBandsOverlay from "./ZoneBandsOverlay.vue";
@@ -19,6 +20,7 @@ const props = defineProps<{
   selectedSymbol: string;
   selectedTf: string;
   focusedTrade: INullable<SignalHistoryEntry>;
+  ideaBox: INullable<ActiveBoxSpec>;
 }>();
 
 const emit = defineEmits<{
@@ -43,6 +45,7 @@ const {
   analysis: () => props.analysis,
   selectedTf: () => props.selectedTf,
   trade: () => props.focusedTrade,
+  idea: () => props.ideaBox,
 });
 
 // One refresh per missed candle is enough to fill a hole left by a dropped connection.
@@ -68,7 +71,7 @@ const title = computed(() => {
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-1 flex-col rounded-lg border border-border-subtle bg-surface-panel p-3 transition-colors duration-200">
+  <section class="flex min-h-80 flex-1 flex-col rounded-lg border border-border-subtle bg-surface-panel p-3 transition-colors duration-200">
     <div class="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <h2 class="text-xs font-semibold text-ink-primary">

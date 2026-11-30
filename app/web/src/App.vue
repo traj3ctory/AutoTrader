@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useAnalyzerStore } from "./stores/useAnalyzerStore";
 import { useCandleCloseRefresh } from "./composables/useCandleCloseRefresh";
+import { useTradeIdea } from "./composables/useTradeIdea";
 import { AppView, CopyTarget, LoadState, SidebarTab, type SignalHistoryEntry } from "./types/analyzer";
 import { pickTradeTf } from "./utils/tradeReplay";
 import type { INullable, RiskPrefillPayload } from "./types/common";
@@ -9,6 +10,7 @@ import TopBar from "./components/TopBar.vue";
 import TradeableBanner from "./components/TradeableBanner.vue";
 import CandleChart from "./components/CandleChart.vue";
 import SetupDetail from "./components/SetupDetail.vue";
+import IdeaChecker from "./components/IdeaChecker.vue";
 import MoversPanel from "./components/MoversPanel.vue";
 import RiskPanel from "./components/RiskPanel.vue";
 import DashboardView from "./components/DashboardView.vue";
@@ -19,6 +21,17 @@ const sidebarTab = ref<SidebarTab>(SidebarTab.Movers);
 const moversCollapsed = ref(false);
 const riskCollapsed = ref(false);
 const riskPrefill = ref<INullable<RiskPrefillPayload>>(null);
+
+const idea = useTradeIdea({
+  selectedSymbol: () => store.selectedSymbol,
+  showCoin: (symbol) => store.analyzeCoin({ symbol }),
+});
+
+function checkIdea() {
+  // An idea is about the live market, so a past trade leaves the chart first.
+  store.focusedTradeId = "";
+  void idea.check();
+}
 
 const isBusy = computed(
   () =>
@@ -114,16 +127,30 @@ onMounted(async () => {
     />
 
     <main v-else class="grid min-h-0 flex-1 grid-cols-1 gap-2.5 p-2.5 lg:grid-cols-12">
-      <div class="flex min-h-0 flex-col gap-2.5 lg:col-span-9">
+      <div class="flex min-h-0 flex-col gap-2.5 lg:col-span-9 lg:overflow-y-auto">
         <CandleChart
           :analysis="store.analysis"
           :analyze-state="store.analyzeState"
           :selected-symbol="store.selectedSymbol"
           :selected-tf="store.selectedTf"
           :focused-trade="store.focusedTrade"
+          :idea-box="idea.box.value"
           @change-tf="(tf) => store.analyzeCoin({ tf })"
           @back-to-live="store.focusedTradeId = ''"
           @refresh-needed="store.analyzeCoin()"
+        />
+
+        <IdeaChecker
+          :text="idea.text.value"
+          :errors="idea.errors.value"
+          :report="idea.report.value"
+          :state="idea.state.value"
+          :checked-at="idea.checkedAt.value"
+          :selected-symbol="store.selectedSymbol"
+          :account-balance="store.accountBalance"
+          @update-text="(value) => (idea.text.value = value)"
+          @check="checkIdea"
+          @clear="idea.reset()"
         />
 
         <SetupDetail

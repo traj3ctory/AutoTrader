@@ -3,6 +3,7 @@ import riskGuard
 from services.analysis_service import analyze_symbol
 from services.config import ROOT, SIGNAL_HISTORY_PATH, SIGNAL_HISTORY_VIEW
 from services.history_service import load_json, load_signal_history
+from services.idea_service import check_idea, parse_request
 from services.movers_facade import parse_movers_md, refresh_movers_and_sync, run_node_script
 from services.movers_service import normalize_symbol
 from services.scan_service import scan_symbols
@@ -47,6 +48,14 @@ def analyze(qs):
     res = analyze_symbol(sym, tf=_first(qs, "tf", "15"), include_candles=True)
     res["risk"] = riskGuard.status()
     return 200, res
+
+
+def idea(qs):
+    fields = ("symbol", "direction", "entry", "stop", "targets")
+    try:
+        return 200, check_idea(parse_request(**{name: _first(qs, name, "") for name in fields}))
+    except ValueError as exc:
+        return 400, {"error": str(exc)}
 
 
 def scan(qs):
@@ -94,6 +103,7 @@ def dashboard(qs):
 GET_ROUTES = {
     "/api/overview": overview,
     "/api/analyze": analyze,
+    "/api/idea": idea,
     "/api/scan": scan,
     "/api/movers": movers,
     "/api/watchlist": watchlist,

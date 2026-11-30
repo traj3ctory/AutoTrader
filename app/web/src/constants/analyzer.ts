@@ -32,6 +32,9 @@ export const TIMEFRAMES: TimeframeOption[] = [
 export const AUTOMATION_GATE_GOAL = 30;
 export const BOX_FUTURE_WIDTH_PX = 120;
 export const BOX_GAP_PX = 8;
+// Free price-scale space above and below the candles; a trade box needs room under them for its labels.
+export const PLAIN_SCALE_MARGINS = { top: 0.2, bottom: 0.1 };
+export const BOX_SCALE_MARGINS = { top: 0.2, bottom: 0.2 };
 export const CHART_RIGHT_OFFSET_BARS = 24;
 export const ZONE_FILL_DEMAND = "rgba(34, 197, 94, 0.14)";
 export const ZONE_FILL_SUPPLY = "rgba(239, 68, 68, 0.14)";

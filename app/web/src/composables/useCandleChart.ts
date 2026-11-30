@@ -15,6 +15,8 @@ import {
 } from "lightweight-charts";
 import {
   CHART_RIGHT_OFFSET_BARS,
+  BOX_SCALE_MARGINS,
+  PLAIN_SCALE_MARGINS,
   INITIAL_VISIBLE_BARS,
   ORIGIN_PADDING_BARS,
   PAST_TRADE_PADDING_BARS,
@@ -38,11 +40,13 @@ export function useCandleChart({
   analysis,
   selectedTf,
   trade,
+  idea,
 }: {
   containerRef: Ref<INullable<HTMLElement>>;
   analysis: () => INullable<AnalyzeResponse>;
   selectedTf: () => string;
   trade: () => INullable<SignalHistoryEntry>;
+  idea: () => INullable<ActiveBoxSpec>;
 }) {
   const showEma = ref(selectedTf() === "5");
   let activeBox: INullable<ActiveBoxSpec> = null;
@@ -139,13 +143,16 @@ export function useCandleChart({
     // A past trade replaces the live setup and hides today's zones, which did not exist in that form then.
     const past = focused && focused.symbol === current.symbol ? focused : null;
     const pastBox = past ? tradeBox({ item: past }) : null;
-    activeBox = past ? pastBox : pickActiveBox({ analysis: current });
-    if (activeBox) {
+    // A typed idea replaces the engine's box, but never sets the price scale: a far target would flatten the candles.
+    const typed = past ? null : idea();
+    const engineBox = typed ? null : pickActiveBox({ analysis: current });
+    activeBox = past ? pastBox : typed ?? engineBox;
+    if (activeBox && !typed) {
       linePrices.push(activeBox.entry, activeBox.stop, activeBox.target);
     }
     markers?.setMarkers(past && pastBox ? tradeMarkers({ item: past, box: pastBox, candleTimes }) : []);
-    chartZones = past ? [] : pickChartZones({ analysis: current, box: activeBox });
-    chart.priceScale("right").applyOptions({ autoScale: true });
+    chartZones = past ? [] : pickChartZones({ analysis: current, box: engineBox });
+    chart.priceScale("right").applyOptions({ autoScale: true, scaleMargins: activeBox ? BOX_SCALE_MARGINS : PLAIN_SCALE_MARGINS });
     if (pastBox) showTradeBars(pastBox);
     else showRecentBars();
     liveBar.reapply();
@@ -210,7 +217,7 @@ export function useCandleChart({
     renderData();
   });
 
-  watch([analysis, trade], renderData);
+  watch([analysis, trade, idea], renderData);
   watch(selectedTf, (tf) => {
     showEma.value = tf === "5";
     applyEmaVisibility();

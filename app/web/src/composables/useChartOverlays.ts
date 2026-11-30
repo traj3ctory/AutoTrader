@@ -40,7 +40,7 @@ export function useChartOverlays({
     zoneBands.value = buildZoneBands({ chart: view, series: bars, zones: zones(), candleTimes: candleTimes(), plot });
     const active = box();
     positionBox.value = active
-      ? buildPositionBox({ chart: view, series: bars, box: active, candleTimes: candleTimes() })
+      ? buildPositionBox({ chart: view, series: bars, box: active, candleTimes: candleTimes(), plotHeight: plot.height })
       : null;
   }
 

@@ -24,6 +24,8 @@ export interface PositionBoxCoords extends ActiveBoxSpec {
   entryTop: number;
   left: number;
   width: number;
+  stopOffChart: boolean;
+  targetOffChart: boolean;
 }
 
 export interface ChartZone {
