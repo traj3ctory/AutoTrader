@@ -27,6 +27,8 @@ import { chartPriceFormat } from "../utils/price";
 import { pickActiveBox, pickChartZones } from "../utils/activeBox";
 import { buildPositionBox } from "../utils/positionBox";
 import { candleAt, tradeBox, tradeMarkers } from "../utils/tradeReplay";
+import { useLiveBar } from "./useLiveBar";
+import { liveTargetFor } from "../utils/liveTarget";
 
 /**
  * @function useCandleChart
@@ -57,6 +59,14 @@ export function useCandleChart({
   let linePrices: number[] = [];
   let markers: INullable<ISeriesMarkersPluginApi<Time>> = null;
   let resizeObserver: INullable<ResizeObserver> = null;
+  const shownLiveTarget = () => liveTargetFor({ analysis: analysis(), trade: trade() });
+  const liveBar = useLiveBar({
+    shown: shownLiveTarget,
+    series: () => candleSeries,
+    candleTimes: () => candleTimes,
+    redraw: updatePositionBox,
+  });
+
   function applyEmaVisibility() {
     ema9Series?.applyOptions({ visible: showEma.value });
     ema20Series?.applyOptions({ visible: showEma.value });
@@ -153,6 +163,7 @@ export function useCandleChart({
     chart.priceScale("right").applyOptions({ autoScale: true });
     if (pastBox) showTradeBars(pastBox);
     else showRecentBars();
+    liveBar.reapply();
     scheduleOverlayUpdate();
   }
 
@@ -226,5 +237,14 @@ export function useCandleChart({
     chart = null;
   });
 
-  return { showEma, toggleEma, positionBox, zoneBands, updatePositionBox };
+  return {
+    showEma,
+    toggleEma,
+    positionBox,
+    zoneBands,
+    updatePositionBox,
+    shownLiveTarget,
+    applyLiveCandle: liveBar.apply,
+    forgetLiveCandle: liveBar.forget,
+  };
 }

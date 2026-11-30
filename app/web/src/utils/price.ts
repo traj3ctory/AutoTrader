@@ -13,3 +13,7 @@ export function chartPriceFormat({ price }: { price: number }) {
   const precision = priceDecimals(price);
   return { type: "price" as const, precision, minMove: Number((10 ** -precision).toFixed(precision)) };
 }
+
+export function formatPrice({ price }: { price: number }): string {
+  return price.toFixed(priceDecimals(price));
+}

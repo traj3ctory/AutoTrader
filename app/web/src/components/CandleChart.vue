@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { TIMEFRAMES } from "../constants/analyzer";
 import { useCandleChart } from "../composables/useCandleChart";
+import { useLiveStream } from "../composables/useLiveStream";
+import { LiveApply, LiveStatus } from "../types/live";
+import { formatPrice } from "../utils/price";
 import { LoadState, type AnalyzeResponse, type SignalHistoryEntry } from "../types/analyzer";
 import type { INullable } from "../types/common";
 import LoadingSpinner from "./LoadingSpinner.vue";
 import PositionBoxOverlay from "./PositionBoxOverlay.vue";
 import ZoneBandsOverlay from "./ZoneBandsOverlay.vue";
 import PastTradeBar from "./PastTradeBar.vue";
+import LiveBadge from "./LiveBadge.vue";
 
 const props = defineProps<{
   analysis: INullable<AnalyzeResponse>;
@@ -20,14 +24,45 @@ const props = defineProps<{
 const emit = defineEmits<{
   changeTf: [tf: string];
   backToLive: [];
+  refreshNeeded: [];
 }>();
 
 const containerRef = ref<INullable<HTMLElement>>(null);
-const { showEma, toggleEma, positionBox, zoneBands, updatePositionBox } = useCandleChart({
+const {
+  showEma,
+  toggleEma,
+  positionBox,
+  zoneBands,
+  updatePositionBox,
+  shownLiveTarget,
+  applyLiveCandle,
+  forgetLiveCandle,
+} = useCandleChart({
   containerRef,
   analysis: () => props.analysis,
   selectedTf: () => props.selectedTf,
   trade: () => props.focusedTrade,
+});
+
+// One refresh per missed candle is enough to fill a hole left by a dropped connection.
+let refreshedForTimeSec = 0;
+const { status: liveStatus, latest: liveCandle } = useLiveStream({
+  target: shownLiveTarget,
+  onCandle: (candle) => {
+    if (applyLiveCandle(candle) !== LiveApply.Gap || candle.timeSec === refreshedForTimeSec) return;
+    if (props.analyzeState === LoadState.Loading) return;
+    refreshedForTimeSec = candle.timeSec;
+    emit("refreshNeeded");
+  },
+});
+// A dropped link must not leave an old forming candle to be redrawn over newer history.
+watch(liveStatus, (status) => status !== LiveStatus.Live && forgetLiveCandle());
+
+const title = computed(() => {
+  const shown = props.analysis;
+  if (!shown) return "Chart";
+  const price = liveCandle.value?.symbol === shown.symbol ? liveCandle.value.close : shown.price;
+  return `${shown.ticker} · ${formatPrice({ price })}`;
 });
 </script>
 
@@ -36,8 +71,9 @@ const { showEma, toggleEma, positionBox, zoneBands, updatePositionBox } = useCan
     <div class="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <h2 class="text-xs font-semibold text-ink-primary">
-          {{ analysis ? `${analysis.ticker} · ${analysis.price}` : "Chart" }}
+          {{ title }}
         </h2>
+        <LiveBadge :status="liveStatus" />
         <span
           v-if="analysis"
           class="rounded px-1.5 py-0.5 text-xs transition-colors duration-150"

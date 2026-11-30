@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useAnalyzerStore } from "./stores/useAnalyzerStore";
+import { useCandleCloseRefresh } from "./composables/useCandleCloseRefresh";
 import { AppView, CopyTarget, LoadState, SidebarTab, type SignalHistoryEntry } from "./types/analyzer";
 import { pickTradeTf } from "./utils/tradeReplay";
 import type { INullable, RiskPrefillPayload } from "./types/common";
@@ -53,27 +54,19 @@ function handlePrefillRisk(payload: RiskPrefillPayload) {
   sidebarTab.value = SidebarTab.Risk;
 }
 
-let scanTimer: number | null = null;
-
-function restartScanTimer() {
-  if (scanTimer !== null) {
-    window.clearInterval(scanTimer);
-    scanTimer = null;
-  }
-  const mins = store.autoScanMinutes;
-  if (mins > 0) {
-    scanTimer = window.setInterval(() => {
-      if (store.scanState !== LoadState.Loading) {
-        void store.runScan();
-      }
-      if (store.analyzeState !== LoadState.Loading) {
-        void store.analyzeCoin({ symbol: store.selectedSymbol, tf: store.selectedTf });
-      }
-    }, mins * 60_000);
-  }
+/**
+ * @function refreshAfterClose
+ * @description Updates the chart first, then the scan; running both at once slows both.
+ */
+async function refreshAfterClose() {
+  if (store.analyzeState !== LoadState.Loading) await store.analyzeCoin();
+  if (store.scanState !== LoadState.Loading) await store.runScan();
 }
 
-watch(() => store.autoScanMinutes, restartScanTimer);
+const { start: startAutoRefresh } = useCandleCloseRefresh({
+  minutes: () => store.autoScanMinutes,
+  refresh: refreshAfterClose,
+});
 
 onMounted(async () => {
   await store.loadOverview();
@@ -81,14 +74,7 @@ onMounted(async () => {
   // The chart loads first; a scan started alongside it makes both slower.
   await store.analyzeCoin({ symbol: store.selectedSymbol });
   await Promise.all([dashboardLoad, store.runScan()]);
-  restartScanTimer();
-});
-
-onBeforeUnmount(() => {
-  if (scanTimer !== null) {
-    window.clearInterval(scanTimer);
-    scanTimer = null;
-  }
+  startAutoRefresh();
 });
 </script>
 
@@ -137,6 +123,7 @@ onBeforeUnmount(() => {
           :focused-trade="store.focusedTrade"
           @change-tf="(tf) => store.analyzeCoin({ tf })"
           @back-to-live="store.focusedTradeId = ''"
+          @refresh-needed="store.analyzeCoin()"
         />
 
         <SetupDetail
