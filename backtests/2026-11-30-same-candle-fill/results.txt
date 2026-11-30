@@ -1,0 +1,10 @@
+27 coins, 2026-08-01 to 11-15, cost 0.14%; halves split at 09-23
+
+old: stop cancels the order            n=  70 win= 35.7% avgR=  0.061 totalR=    4.27 medianStop= 2.89% maxDD=  12.3R halves=   -5.4/    9.7
+fixed: filled, then stopped            n=  73 win= 34.2% avgR=  0.016 totalR=    1.19 medianStop= 2.92% maxDD=  14.4R halves=   -6.5/    7.6
+
+90% range of avgR (resampling coins)
+old: stop cancels the order    -0.165 to +0.300  above zero in 66%
+fixed: filled, then stopped    -0.199 to +0.244  above zero in 54%
+
+targets booked on the fill candle itself (order of prices unknown): 0, +0.00R

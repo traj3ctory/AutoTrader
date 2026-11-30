@@ -584,7 +584,8 @@ def run_intraday(symbol: str, frames: dict[str, list[Candle]], cost_pct: float,
             # Backtest switch only: the live engine passes no expiry.
             expired = (pending_expiry_candles is not None
                        and candle.t - pending["signal_t"] > pending_expiry_candles * INTERVAL_MS["15"])
-            if invalid or expired:
+            # A candle that trades the entry fills the order, even if it also reaches the stop.
+            if expired or (invalid and not filled):
                 pending = None
             elif filled:
                 position = {**pending, "entry_t": candle.t}

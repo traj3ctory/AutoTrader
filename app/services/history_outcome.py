@@ -85,7 +85,7 @@ def legacy_levels(*, record, candles):
 
 
 def walk_signal(*, record, candles):
-    """Fill and SL/TP walk using the engines' order: stop first, and a stop before the fill cancels."""
+    """Fill and SL/TP walk using the engines' order: stop first; a stop reached without a fill cancels."""
     mode = record.get("mode")
     if not candles or candles[0].t > record["startMs"]:
         return None
@@ -101,9 +101,9 @@ def walk_signal(*, record, candles):
         exit_ms = candle.t + span_ms(mode)
         stop_hit = candle.l <= stop if long else candle.h >= stop
         if not filled:
-            if stop_hit:
-                return {"filled": False, "outcome": "EXPIRED", "netR": None, "exitMs": exit_ms}
             if not candle.l <= entry <= candle.h:
+                if stop_hit:
+                    return {"filled": False, "outcome": "EXPIRED", "netR": None, "exitMs": exit_ms}
                 continue
             filled = True
         target_hit = candle.h >= target if long else candle.l <= target
