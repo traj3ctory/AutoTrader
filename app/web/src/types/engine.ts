@@ -13,6 +13,7 @@ export interface ZoneInfo {
   consumed?: boolean;
   isTarget?: boolean;
   timeSec?: number;
+  brokenOn?: string | null;
 }
 
 export interface ScalpSideInfo {

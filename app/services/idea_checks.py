@@ -81,6 +81,8 @@ def idea_facts(*, analysis, zones, direction, entry, stop, target, ticker, histo
     if obstacle:
         zone = obstacle["zone"]
         label = f"{zone['kind']} zone {fmt_price(zone['low'])} to {fmt_price(zone['high'])}"
+        if zone.get("brokenOn"):
+            label += f" (broken on {zone['brokenOn']}, not drawn)"
         distance = obstacle["distance"] / abs(entry - stop)
         if not obstacle["distance"]:
             facts["against"].append(f"Entry is inside an opposing {label}.")

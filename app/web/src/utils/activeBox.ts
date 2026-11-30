@@ -30,11 +30,11 @@ function pickBadgeZones({ badge }: { badge: AnalyzeResponse["zone4hBadge"] }): Z
 
 /**
  * @function pickChartZones
- * @description Zones of the engine behind the active box (or both), plus the zone behind the 4H badge.
+ * @description Unbroken zones of the engine behind the active box (or both) and the 4H badge.
  */
 export function pickChartZones({ analysis, box }: { analysis: AnalyzeResponse; box: INullable<ActiveBoxSpec> }): ZoneInfo[] {
   const { scalp, intraday } = analysis.nearZones;
   const sets = box?.label === "Limit" ? [intraday] : box ? [scalp] : [scalp, intraday];
   const engineZones = sets.flatMap((set) => [...set.supply, ...set.demand]).filter((zone) => zone.isTarget || !zone.consumed);
-  return [...engineZones, ...pickBadgeZones({ badge: analysis.zone4hBadge })];
+  return [...engineZones, ...pickBadgeZones({ badge: analysis.zone4hBadge })].filter((zone) => !zone.brokenOn);
 }

@@ -57,6 +57,7 @@ def _build_analysis(symbol, five):
     frames, replay_days = run["frames"], run["replay_days"]
     ctx = build_context(frames)
     price, atr_now = ctx["price"], ctx["atr_now"]
+    now_ms = ctx["now_t"] + live.FIVE_MS
     result = {
         "symbol": symbol,
         "ticker": f"{symbol}.P",
@@ -66,7 +67,7 @@ def _build_analysis(symbol, five):
         "lastClosed15mUtc": last_closed_15m_label(frames),
         "structure4h": ctx["bias4h"],
         "structure1d": ctx["bias1d"],
-        "zone4hBadge": detect_4h_zone_proximity(frames["240"], price, atr_now, ctx["now_t"] + live.FIVE_MS),
+        "zone4hBadge": detect_4h_zone_proximity(frames=frames, price=price, atr_now=atr_now, now_ms=now_ms),
         "atr4hPct": round((atr_now / price) * 100, 2) if atr_now and price else None,
         "vwap": round_price(ctx["vwap"]),
         "emaOrder": ctx["order"],
@@ -76,8 +77,10 @@ def _build_analysis(symbol, five):
         "scalp": build_scalp_ema(ctx, *run["scalp"], replay_days),
         "intraday": build_intraday(frames, *run["intraday"], replay_days),
     }
+    engine_zones = {"scalp": run["scalp"][0]["target_zones"], "intraday": run["intraday"][0]["active"]}
     result["nearZones"] = {
-        "scalp": nearby_zones(zones=run["scalp"][0]["target_zones"], price=price, target_prices=engine_targets(result["scalp"])),
-        "intraday": nearby_zones(zones=run["intraday"][0]["active"], price=price, target_prices=engine_targets(result["intraday"])),
+        mode: nearby_zones(zones=zones, price=price, target_prices=engine_targets(result[mode]),
+                           frames=frames, now_ms=now_ms)
+        for mode, zones in engine_zones.items()
     }
     return {"result": result, "candles": {tf: build_candles(frames, tf) for tf in VALID_TFS}}

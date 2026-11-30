@@ -436,6 +436,7 @@ Relative Strength Filter:
 - Mark HTF supply/demand first.
 - Do not force zones if unclear.
 - Prefer clear labeled horizontal lines over large boxes.
+- Draw only unbroken zones: drop a 4H zone after a 1H close beyond it, and a 1H zone after a 15m close beyond it (wicks do not count). A broken zone may still inform the analysis; say it is broken and not drawn.
 
 ## Liquidity And SL Quality Rules
 

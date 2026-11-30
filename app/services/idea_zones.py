@@ -35,7 +35,7 @@ def better_priced_entries(*, zones, direction, market, stop, target):
     kind = "demand" if direction == LONG else "supply"
     found = []
     for zone in zones:
-        if zone["kind"] != kind:
+        if zone["kind"] != kind or zone.get("brokenOn"):
             continue
         near = zone["high"] if direction == LONG else zone["low"]
         points = (("near edge", near), ("middle", (zone["low"] + zone["high"]) / 2))
