@@ -141,14 +141,14 @@ onMounted(async () => {
         />
 
         <IdeaChecker
-          :text="idea.text.value"
+          :form="idea.form.value"
           :errors="idea.errors.value"
           :report="idea.report.value"
           :state="idea.state.value"
           :checked-at="idea.checkedAt.value"
-          :selected-symbol="store.selectedSymbol"
           :account-balance="store.accountBalance"
-          @update-text="(value) => (idea.text.value = value)"
+          @edit="idea.edit"
+          @paste-idea="(text) => idea.paste({ text })"
           @check="checkIdea"
           @clear="idea.reset()"
         />

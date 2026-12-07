@@ -25,6 +25,20 @@ export interface IdeaParseResult {
   errors: string[];
 }
 
+/** The fields as typed; an empty entry means the current price. */
+export interface IdeaForm {
+  coin: string;
+  direction: INullable<IdeaDirection>;
+  entry: string;
+  stop: string;
+  target: string;
+}
+
+export interface IdeaFormResult {
+  idea: INullable<ParsedIdea & { symbol: string }>;
+  errors: string[];
+}
+
 export interface IdeaTarget {
   price: number;
   pct: number;

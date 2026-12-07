@@ -1,15 +1,15 @@
 import { computed, ref, watch } from "vue";
 import { IDEA_TIMEOUT_MS } from "../constants/idea";
 import { LoadState } from "../types/analyzer";
-import type { IdeaReport } from "../types/idea";
+import type { IdeaForm, IdeaReport } from "../types/idea";
 import type { INullable } from "../types/common";
 import { appRequest } from "../utils/appRequest";
 import { ideaBox } from "../utils/ideaBox";
-import { parseIdea } from "../utils/parseIdea";
+import { emptyIdeaForm, fillIdeaForm, readIdeaForm } from "../utils/ideaForm";
 
 /**
  * @function useTradeIdea
- * @description Checks a typed trade idea and keeps its report only while that coin is on screen.
+ * @description Checks the typed trade idea and keeps its report only while that coin is on screen.
  */
 export function useTradeIdea({
   selectedSymbol,
@@ -18,7 +18,7 @@ export function useTradeIdea({
   selectedSymbol: () => string;
   showCoin: (symbol: string) => Promise<void>;
 }) {
-  const text = ref("");
+  const form = ref<IdeaForm>(emptyIdeaForm());
   const errors = ref<string[]>([]);
   const report = ref<INullable<IdeaReport>>(null);
   const state = ref<LoadState>(LoadState.Idle);
@@ -36,19 +36,19 @@ export function useTradeIdea({
   }
 
   async function check() {
-    const parsed = parseIdea({ text: text.value });
+    const read = readIdeaForm({ form: form.value });
     clear();
-    if (!parsed.idea) {
-      errors.value = parsed.errors;
+    if (!read.idea) {
+      errors.value = read.errors;
       return;
     }
     const request = latest;
-    const { direction, entry, stop, targets, symbol } = parsed.idea;
+    const { direction, entry, stop, targets, symbol } = read.idea;
     state.value = LoadState.Loading;
     try {
       const data = await appRequest<IdeaReport>({
         url: "/idea",
-        params: { symbol: symbol ?? selectedSymbol(), direction, entry: entry ?? undefined, stop, targets: targets.join(",") },
+        params: { symbol, direction, entry: entry ?? undefined, stop, targets: targets.join(",") },
         timeout: IDEA_TIMEOUT_MS,
       });
       if (request !== latest) return;
@@ -69,8 +69,20 @@ export function useTradeIdea({
   }
 
   function reset() {
-    text.value = "";
+    form.value = emptyIdeaForm();
     clear();
+  }
+
+  // An edit drops the old result, so a report never sits beside values it did not check.
+  function edit(changes: Partial<IdeaForm>) {
+    form.value = { ...form.value, ...changes };
+    clear();
+  }
+
+  function paste({ text }: { text: string }) {
+    const filled = fillIdeaForm({ text });
+    if (filled.form) edit(filled.form);
+    else errors.value = filled.errors;
   }
 
   watch(selectedSymbol, (symbol) => {
@@ -79,5 +91,5 @@ export function useTradeIdea({
     if (!own) reset();
   });
 
-  return { text, errors, report, state, checkedAt, box, check, reset };
+  return { form, errors, report, state, checkedAt, box, check, reset, edit, paste };
 }
