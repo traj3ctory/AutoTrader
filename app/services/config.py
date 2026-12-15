@@ -27,7 +27,7 @@ SL_ATR_BUFFER_MULT = 0.50
 MOVER_SCAN_TZ_OFFSET_HOURS = int(os.environ.get("AUTOTRADER_TZ_OFFSET_HOURS", "1"))
 MOVER_SCAN_TIMES = [t.strip() for t in os.environ.get("AUTOTRADER_MOVER_SCHEDULE", "01:05,08:30,14:15").split(",") if t.strip()]
 MOVER_SYNC_CANDIDATES = 10
-TV_EXTRA_LIMIT = 3
+TV_EXTRA_LIMIT = MOVER_SYNC_CANDIDATES
 MAX_BODY_BYTES = 65536
 # Password and session secret, kept outside the repository so they are never committed.
 AUTH_FILE = Path(os.environ.get("AUTOTRADER_AUTH_FILE") or Path.home() / ".config" / "autotrader" / "auth.json")
