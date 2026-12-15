@@ -122,6 +122,7 @@ onMounted(async () => {
       v-if="activeView === AppView.Dashboard"
       :dashboard="store.dashboard"
       :dashboard-state="store.dashboardState"
+      :signal-history="store.signalHistory"
       @refresh="store.loadDashboard()"
       @select-coin="handleSelectCoin"
     />
