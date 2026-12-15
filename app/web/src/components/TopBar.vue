@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { AppView, LoadState, type OverviewResponse, type RiskStatus } from "../types/analyzer";
 import LoadingSpinner from "./LoadingSpinner.vue";
+import SignOutButton from "./SignOutButton.vue";
 
 const props = defineProps<{
   overview: OverviewResponse | null;
@@ -144,6 +145,7 @@ function handleAutoScanChange(event: Event) {
           <LoadingSpinner v-if="scanState === LoadState.Loading" label="Scanning..." />
           <span v-else>Scan All</span>
         </button>
+        <SignOutButton />
       </div>
     </div>
   </header>

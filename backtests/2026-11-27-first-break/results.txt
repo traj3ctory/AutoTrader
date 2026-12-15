@@ -1,0 +1,47 @@
+XRPUSDT done
+DOGEUSDT done
+ZECUSDT done
+AVAXUSDT done
+JTOUSDT done
+LITUSDT done
+HYPEUSDT done
+BEATUSDT done
+BTWUSDT done
+SOONUSDT done
+FARTCOINUSDT done
+KAITOUSDT done
+AKEUSDT done
+USUSDT done
+BNBUSDT done
+UNIUSDT done
+UAIUSDT done
+SOLUSDT done
+AAVEUSDT done
+ALGOUSDT done
+AEROUSDT done
+BROCCOLIUSDT done
+BCHUSDT done
+XPLUSDT done
+ZROUSDT done
+ARKUSDT done
+LYNUSDT done
+
+27 coins, 2026-08-01 to 11-15, cost 0.14%; halves split at 09-23
+
+== scalp
+1 current                              n= 288 win= 38.5% avgR=  0.270 totalR=   77.79 medianStop= 5.79% maxDD=  23.1R halves=   47.2/   30.6
+6 current, first break only            n= 257 win= 37.4% avgR=  0.202 totalR=   52.02 medianStop= 6.39% maxDD=  15.1R halves=   36.9/   15.1
+
+== intraday
+1 current                              n=  70 win= 35.7% avgR=  0.061 totalR=    4.27 medianStop= 2.89% maxDD=  12.3R halves=   -5.4/    9.7
+6 current, first break only            n=  53 win= 32.1% avgR= -0.079 totalR=   -4.19 medianStop= 2.70% maxDD=  15.8R halves=  -10.7/    6.5
+
+== 90% range of avgR (resampling coins)
+scalp     1 current                            +0.155 to +0.386  above zero in 100%  total without best coin +64.8R
+scalp     6 current, first break only          +0.043 to +0.352  above zero in 98%  total without best coin +36.5R
+intraday  1 current                            -0.165 to +0.300  above zero in 66%  total without best coin +0.2R
+intraday  6 current, first break only          -0.400 to +0.232  above zero in 34%  total without best coin -8.8R
+
+== zones (1H->15m and 4H->1H)
+1 current                              count= 19987 medianHeight= 0.72%
+6 current, first break only            count=  9851 medianHeight= 0.71%

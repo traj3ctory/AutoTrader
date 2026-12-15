@@ -23,6 +23,8 @@ COST_PCT = 0.14
 LATE_ENTRY_CANDLES = 12
 DAY_MS = 86_400_000
 FIVE_MS = sb.INTERVAL_MS["5"]
+_BYBIT_COOLDOWN_SEC = 30.0
+_bybit_cooldown_until = 0.0
 
 
 def hhmm(t_ms):
@@ -60,17 +62,31 @@ def load_history(symbol):
     full_fetch = not rows
     stop_at = max(rows) if rows else start_ms
     cursor = now_ms
-    while cursor >= stop_at:
+    # Skip Bybit when the cache already holds the latest closed 5m candle or Bybit recently timed out.
+    global _bybit_cooldown_until
+    need_fetch = not rows or ((now_ms - stop_at) >= 2 * FIVE_MS and time.monotonic() >= _bybit_cooldown_until)
+    while need_fetch and cursor >= stop_at:
         query = urllib.parse.urlencode({"category": "linear", "symbol": symbol, "interval": "5",
                                         "limit": 1000, "end": cursor})
         # Bybit intermittently answers "svc error" under load, so retry before giving up.
-        for attempt in range(5):
-            data = sb.request_json(f"https://api.bybit.com/v5/market/kline?{query}")
-            if data.get("retCode") == 0:
+        try:
+            for attempt in range(5):
+                data = sb.request_json(
+                    f"https://api.bybit.com/v5/market/kline?{query}",
+                    retries=1 if rows else 2,
+                    timeout=4 if rows else 8,
+                )
+                if data.get("retCode") == 0:
+                    break
+                time.sleep(1.5 * (attempt + 1))
+            else:
+                raise RuntimeError(f"{symbol}: Bybit error {data.get('retMsg')}")
+        except Exception as exc:
+            _bybit_cooldown_until = time.monotonic() + _BYBIT_COOLDOWN_SEC
+            if rows:
+                print(f"[cache-fallback] {symbol}: using cached candles ({exc})", file=sys.stderr, flush=True)
                 break
-            time.sleep(1.5 * (attempt + 1))
-        else:
-            raise RuntimeError(f"{symbol}: Bybit error {data.get('retMsg')}")
+            raise
         page = data.get("result", {}).get("list", [])
         if not page:
             break

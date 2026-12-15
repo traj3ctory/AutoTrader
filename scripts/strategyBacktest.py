@@ -145,16 +145,16 @@ class Trade:
         return data
 
 
-def request_json(url: str, retries: int = 5) -> dict[str, Any]:
+def request_json(url: str, retries: int = 2) -> dict[str, Any]:
     last: Optional[Exception] = None
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "AutoTrader-backtest/1.0"})
-            with urllib.request.urlopen(req, timeout=30) as response:
+            with urllib.request.urlopen(req, timeout=8) as response:
                 return json.load(response)
         except Exception as exc:  # network retries are deliberate and bounded
             last = exc
-            time.sleep(min(8, 1.5 ** attempt))
+            time.sleep(min(3, 1.5 ** attempt))
     raise RuntimeError(f"Request failed after {retries} attempts: {url}: {last}")
 
 

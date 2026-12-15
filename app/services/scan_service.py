@@ -1,4 +1,5 @@
 """Scans the core ledger, TV watchlist and extra symbols for fresh signals."""
+from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 
 import riskGuard
@@ -69,23 +70,31 @@ def _scan_universe(extra_symbols, ledger, tv_doc):
     return symbols
 
 
+def _analyze_one(sym):
+    try:
+        return sym, analyze_symbol(sym, tf="15", include_candles=False), None
+    except Exception as exc:
+        return sym, None, str(exc)
+
+
 def scan_symbols(extra_symbols):
     ledger = load_json(ROOT / "SETUP_LEDGER.json", {})
     tv_doc = load_json(ROOT / "TV_WATCHLIST.json", {})
     tradeable, checked, failed, by_symbol, fresh_signals = [], [], [], {}, []
     risk_state = riskGuard.status()
     locked = risk_state["locked"]
-    for sym in _scan_universe(extra_symbols, ledger, tv_doc):
-        try:
-            res = analyze_symbol(sym, tf="15", include_candles=False)
+    universe = _scan_universe(extra_symbols, ledger, tv_doc)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for sym, res, err in pool.map(_analyze_one, universe):
+            if err is not None:
+                failed.append({"symbol": sym, "error": err})
+                continue
             by_symbol[sym] = res
             fresh_signals += [
                 (sym, label, res[key], res)
                 for label, key in (("Scalp EMA", "scalp"), ("Intraday", "intraday"))
                 if is_fresh_active(res[key])
             ]
-        except Exception as exc:
-            failed.append({"symbol": sym, "error": str(exc)})
 
     majors = _majors_structure(by_symbol) if fresh_signals else {}
     actionable = set()

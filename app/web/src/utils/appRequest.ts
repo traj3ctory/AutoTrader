@@ -1,4 +1,5 @@
 import axios, { type AxiosRequestConfig } from "axios";
+import { AUTH_URLS, UNAUTHORIZED_STATUS } from "../constants/auth";
 
 const DEFAULT_API_BASE_URL = "/api";
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -15,6 +16,10 @@ client.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
     if (axios.isAxiosError(error)) {
+      // An ended session reloads the page, which then asks for the password; a wrong password stays put.
+      if (error.response?.status === UNAUTHORIZED_STATUS && error.config?.url !== AUTH_URLS.login) {
+        window.location.reload();
+      }
       const payload = error.response?.data as { error?: string } | undefined;
       const message = payload?.error || error.message || "Request failed";
       return Promise.reject(new Error(message));

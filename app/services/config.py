@@ -29,6 +29,11 @@ MOVER_SCAN_TIMES = [t.strip() for t in os.environ.get("AUTOTRADER_MOVER_SCHEDULE
 MOVER_SYNC_CANDIDATES = 10
 TV_EXTRA_LIMIT = 3
 MAX_BODY_BYTES = 65536
+# Password and session secret, kept outside the repository so they are never committed.
+AUTH_FILE = Path(os.environ.get("AUTOTRADER_AUTH_FILE") or Path.home() / ".config" / "autotrader" / "auth.json")
+SESSION_DAYS = int(os.environ.get("AUTOTRADER_SESSION_DAYS", "30"))
+LOGIN_DELAY_SECONDS = float(os.environ.get("AUTOTRADER_LOGIN_DELAY_SECONDS", "2"))
+MIN_PASSWORD_LENGTH = 10
 SIGNAL_HISTORY_VIEW = 30
 
 ENGINE_LOCK = threading.Lock()

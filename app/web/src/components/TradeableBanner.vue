@@ -11,6 +11,7 @@ import {
 } from "../utils/badges";
 import LoadingSpinner from "./LoadingSpinner.vue";
 import SignalHistoryList from "./SignalHistoryList.vue";
+import SignalReportModal from "./SignalReportModal.vue";
 
 defineProps<{
   scanResult: INullable<ScanResponse>;
@@ -27,6 +28,7 @@ const emit = defineEmits<{
 }>();
 
 const showHistory = ref(false);
+const showReport = ref(false);
 </script>
 
 <template>
@@ -34,6 +36,13 @@ const showHistory = ref(false);
     <div class="flex items-center justify-between gap-2">
       <h2 class="text-xs font-semibold uppercase tracking-wide text-ink-primary">Tradeable Signals</h2>
       <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="cursor-pointer rounded border border-border-subtle bg-surface-elevated px-2 py-0.5 text-xs text-ink-secondary transition-all duration-150 hover:text-ink-primary active:scale-95"
+          @click="showReport = true"
+        >
+          Report
+        </button>
         <button
           type="button"
           class="cursor-pointer rounded border border-border-subtle bg-surface-elevated px-2 py-0.5 text-xs text-ink-secondary transition-all duration-150 hover:text-ink-primary active:scale-95"
@@ -174,5 +183,12 @@ const showHistory = ref(false);
         0 active signals across {{ scanResult.checked.length }} coins right now.
       </p>
     </div>
+
+    <SignalReportModal
+      :open="showReport"
+      :items="signalHistory"
+      @close="showReport = false"
+      @show-trade="(item) => emit('showTrade', item)"
+    />
   </section>
 </template>

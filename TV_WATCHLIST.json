@@ -1,6 +1,6 @@
 {
   "source": "TradingView Watchlist (id 184742650, crypto perps only; top 3 extra rotated by Auto scan)",
-  "updated_at": "2026-11-26T07:32:46Z",
+  "updated_at": "2026-12-10T14:23:26Z",
   "pool": [
     "FARTCOINUSDT.P",
     "KAITOUSDT.P",
@@ -11,9 +11,9 @@
     "LINKUSDT.P"
   ],
   "symbols": [
-    "DOSUSDT.P",
-    "MMTUSDT.P",
-    "SSVUSDT.P"
+    "FIGHTUSDT.P",
+    "UMAUSDT.P",
+    "EDENUSDT.P"
   ],
-  "last_mover_sync": "2026-11-26T07:32:46Z"
+  "last_mover_sync": "2026-12-10T14:23:26Z"
 }
