@@ -60,7 +60,7 @@ const rows = computed(() => {
         </button>
         <button
           type="button"
-          title="Run mover scan & sync top 3 focus coins"
+          title="Run mover scan & sync focus coins"
           class="inline-flex cursor-pointer items-center rounded border border-border-subtle bg-surface-elevated px-2 py-0.5 text-xs text-ink-primary hover:border-accent-brand disabled:opacity-50"
           :disabled="moversState === LoadState.Loading"
           @click="emit('refresh')"

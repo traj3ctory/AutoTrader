@@ -64,12 +64,15 @@ export function buildZoneBands({
   plot: PlotArea;
 }): ZoneBand[] {
   const bands: ZoneBand[] = [];
+  const firstTime = candleTimes[0];
   mergeZones({ zones }).forEach((zone, idx) => {
+    if (firstTime !== undefined && !zone.isTarget && zone.timeSec < firstTime) return;
     const yHigh = series.priceToCoordinate(zone.high);
     const yLow = series.priceToCoordinate(zone.low);
     if (yHigh === null || yLow === null) return;
     const demand = zone.kind === "demand";
-    const left = Math.max(0, Math.round(timeToX({ chart, candleTimes, timeSec: zone.timeSec })));
+    const firstX = candleTimes.length ? timeToX({ chart, candleTimes, timeSec: candleTimes[0] }) : 0;
+    const left = Math.max(0, Math.round(firstX), Math.round(timeToX({ chart, candleTimes, timeSec: zone.timeSec })));
     const until = zone.untilSec === undefined ? plot.width : timeToX({ chart, candleTimes, timeSec: zone.untilSec });
     const width = Math.min(plot.width, Math.round(until)) - left;
     if (width <= 0) return;
